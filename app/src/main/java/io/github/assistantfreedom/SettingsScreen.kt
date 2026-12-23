@@ -141,28 +141,39 @@ class SettingsScreen(
                 addView(label("Assistant Freedom", 17, bold = true), weight(4))
             }, params(side = -12))
         }
-        addView(VoiceWave(host), LayoutParams(MATCH_PARENT, dp(62 + extra / 4)).apply {
+        addView(VoiceWave(host), LayoutParams(MATCH_PARENT, dp(50 + extra / 6)).apply {
             setMargins(-dp(20), dp(4 + extra / 14), -dp(20), dp(6 + extra / 14))
         })
         addView(label(if (first) "选择工作模式" else "切换工作模式", 29, bold = true), params())
         addView(label(when {
-            first -> "之后可点首页右上角的模式标识切换。"
+            first -> "点卡片选择模式，点「教程」查看操作步骤。"
             state.configuring -> "${state.selected?.title} 待激活 · 当前${if (state.intercept) "使用 LSPosed" else "未接管电源键"}"
             else -> "当前模式 · ${state.currentTitle}"
         }, 14, muted), params(top = 7, bottom = 18 + extra / 15))
         for (item in WorkMode.entries) {
             val checked = choice == item
             addView(row().apply {
-                pad(16, 14 + extra / 24)
+                pad(13, 12 + extra / 28)
                 addView(icon(item.icon, if (checked) accent else primary).apply {
                     pad(10, 10)
                     background = shape(host.getColor(if (checked) R.color.accent_tile else R.color.icon_tile), 14)
                 }, square(44))
                 addView(column().apply {
-                    addView(label(if (item == WorkMode.ADB) "ADB 首次激活" else item.title, 17, if (checked) accent else primary, true))
-                    addView(label(item.detail, 14, muted), params(top = 5))
-                }, weight(13, 10))
-                addView(indicator(checked), square(22))
+                    addView(row().apply {
+                        if (checked) addView(indicator(true), square(17))
+                        addView(label(if (item == WorkMode.ADB) "ADB 首次激活" else item.title,
+                            16, if (checked) accent else primary, true), weight(if (checked) 6 else 0))
+                    })
+                    addView(label(item.detail, 13, muted), params(top = 5))
+                }, weight(11, 8))
+                addView(label("教程", 14, accent, true).apply {
+                    contentDescription = "${item.title} 激活教程"
+                    gravity = Gravity.CENTER
+                    minimumHeight = dp(48)
+                    minWidth = dp(56)
+                    pad(8, 6)
+                    clickable(shape(if (checked) surface else tint, 16)) { openGuide(item) }
+                })
                 isSelected = checked
                 clickable(if (checked) shape(tint, 20, accent) else shape(surface)) {
                     choice = item
@@ -183,6 +194,10 @@ class SettingsScreen(
             else -> "切换到 ${choice.title}"
         }
         action(title) { host.chooseMode(choice) }
+    }
+
+    private fun openGuide(item: WorkMode) {
+        host.startActivity(Intent(host, GuideActivity::class.java).putExtra(GuideActivity.MODE, item.name))
     }
 
     private fun showDashboard() = with(screen) {
@@ -305,6 +320,9 @@ class SettingsScreen(
                 note(if (selected == WorkMode.ADB) "选择助手后，在电脑上执行 ADB 命令完成首次激活。"
                     else "选择助手后，启动手机上的 Shizuku 并授权。")
             }
+            if (pending && selected != null) action("查看 ${selected.title} 激活教程", false) {
+                openGuide(selected)
+            }
             if (pending && ready) action(when {
                 mode.prepared -> "启用 $title 模式"
                 selected == WorkMode.ADB -> "查看 ADB 激活命令"
@@ -318,6 +336,7 @@ class SettingsScreen(
             }
         } else if (selected == WorkMode.LSPOSED) {
             note("请在 LSPosed 中启用模块，勾选系统框架和超级小爱。")
+            action("查看 LSPosed 激活教程", false) { openGuide(WorkMode.LSPOSED) }
         }
         addView(label("更多设置", 17, bold = true), params(2, 24, 11))
         addView(column().apply {

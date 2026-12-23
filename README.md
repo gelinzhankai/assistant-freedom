@@ -1,8 +1,14 @@
 # Assistant Freedom
 
+**[参见教程](docs/guide/README.md)**　以 ChatGPT 为例，按 ADB、Shizuku 或 LSPosed 查看 Redmi K70 实机图解。
+
 面向 MIUI / HyperOS 的 Kotlin 应用。仅支持主用户。不同 ROM 对快捷键和自启动的限制可能不同。
 
-## v0.4.1 亮色主题
+## v0.4.2 激活教程
+
+首次打开或点首页右上角的模式标识后，每种模式右侧都有独立的「教程」。查看教程不会切换模式。图文随安装包提供，可离线查看。
+
+## 亮色主题
 
 首页、首次选择、模式切换和授权对话框统一使用亮色主题。蓝色标记当前选择，深橙色提示待激活、待重启或配置异常。第三方助手图标沿用手机上的原图。
 
@@ -151,7 +157,7 @@ adb shell su -c "pm enable --user 0 com.miui.voiceassistoverlay"
 构建脚本只在当前进程内使用 `PATH` 中的 Java，不修改系统级 `JAVA_HOME`；这台开发机的全局 `JAVA_HOME` 仍指向 Java 11，因此该局部选择是必要的。
 项目路径含中文时，脚本会在构建期间临时映射一个空闲盘符，以绕过 AGP 在 Windows 测试 classpath 上的非 ASCII 路径问题，并在结束后自动解除映射。
 
-该命令依次运行单元测试、Lint 和 Debug APK 构建，产物复制到 `dist/AssistantFreedom-v0.4.1-debug.apk`。也可单独运行：
+该命令依次运行单元测试、Lint 和 Debug APK 构建，产物复制到 `dist/AssistantFreedom-v0.4.2-debug.apk`。也可单独运行：
 
 ```powershell
 .\build.ps1 test
