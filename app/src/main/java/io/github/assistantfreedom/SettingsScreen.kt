@@ -28,14 +28,15 @@ class SettingsScreen(
     private val selection: ModeSelection,
     state: Bundle?
 ) {
-    private val primary = 0xFFF5F4FA.toInt()
-    private val muted = 0xFFB0AFBB.toInt()
-    private val backgroundColor = 0xFF0D0D12.toInt()
-    private val surface = 0xFF1B1B23.toInt()
-    private val raised = 0xFF292934.toInt()
-    private val accent = 0xFFC5BAFF.toInt()
-    private val tint = 0xFF322D48.toInt()
-    private val amber = 0xFFFFBE78.toInt()
+    private val primary = host.getColor(R.color.ink)
+    private val muted = host.getColor(R.color.secondary_text)
+    private val backgroundColor = host.getColor(R.color.page)
+    private val surface = host.getColor(R.color.surface)
+    private val accent = host.getColor(R.color.accent)
+    private val onAccent = host.getColor(R.color.on_accent)
+    private val tint = host.getColor(R.color.accent_soft)
+    private val amber = host.getColor(R.color.warning_text)
+    private val feedback = ColorStateList.valueOf(host.getColor(R.color.touch_feedback))
     private val pm = host.packageManager
     private var picker = state?.getBoolean("picker") ?: selection.state.firstRun
     private var choice = state?.getString("choice")?.let(WorkMode::valueOf) ?: selection.state.selected ?: WorkMode.ADB
@@ -155,7 +156,7 @@ class SettingsScreen(
                 pad(16, 14 + extra / 24)
                 addView(icon(item.icon, if (checked) accent else primary).apply {
                     pad(10, 10)
-                    background = shape(if (checked) 0xFF463E65.toInt() else raised, 14)
+                    background = shape(host.getColor(if (checked) R.color.accent_tile else R.color.icon_tile), 14)
                 }, square(44))
                 addView(column().apply {
                     addView(label(if (item == WorkMode.ADB) "ADB 首次激活" else item.title, 17, if (checked) accent else primary, true))
@@ -222,7 +223,7 @@ class SettingsScreen(
         addView(FrameLayout(host).apply {
             clipToOutline = true
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF292738.toInt(), 0xFF1C1B2A.toInt(), 0xFF30294E.toInt())).apply {
+                intArrayOf(host.getColor(R.color.banner_start), host.getColor(R.color.banner_end))).apply {
                 cornerRadius = dp(24).toFloat()
             }
             addView(VoiceWave(host), FrameLayout.LayoutParams(MATCH_PARENT, dp(108), Gravity.CENTER_VERTICAL).apply {
@@ -265,9 +266,16 @@ class SettingsScreen(
             list.addView(row().apply {
                 pad(16, 12)
                 minimumHeight = dp(68)
-                addView(ImageView(host).apply { setImageDrawable(item.icon) }, square(40))
+                addView(ImageView(host).apply {
+                    setImageDrawable(item.icon)
+                    if (!enabled) alpha = 0.65f
+                }, square(40))
                 addView(column().apply {
-                    addView(label(item.name, 16, if (enabled) primary else muted))
+                    addView(label(item.name, 16, when {
+                        !enabled -> muted
+                        item == active -> accent
+                        else -> primary
+                    }, bold = enabled && item == active))
                     val detail = when {
                         !RoutePolicy.isAllowedPackage(item.pkg) -> "系统内置 · 仅检测"
                         !valid -> "当前不可用"
@@ -281,7 +289,7 @@ class SettingsScreen(
                     isSelected = item == active
                     addView(indicator(isSelected), square(22))
                     clickable { host.select(requireNotNull(component), item.name) }
-                } else alpha = 0.75f
+                }
             }, params())
         }
         if (available == 0) list.addView(column().apply {
@@ -368,18 +376,18 @@ class SettingsScreen(
     }
 
     private fun LinearLayout.line() = addView(View(host).apply {
-        setBackgroundColor(raised)
+        setBackgroundColor(host.getColor(R.color.divider))
     }, LayoutParams(MATCH_PARENT, dp(1)).apply { leftMargin = dp(52) })
 
     private fun LinearLayout.note(text: String, color: Int = muted) =
         addView(label(text, 13, color), params(3, 12))
 
     private fun LinearLayout.action(title: String, filled: Boolean = true, tap: () -> Unit) {
-        addView(label(title, 16, if (filled) backgroundColor else accent, true).apply {
+        addView(label(title, 16, if (filled) onAccent else accent, true).apply {
             gravity = Gravity.CENTER
             minHeight = dp(54)
             pad(12, 10)
-            clickable(shape(if (filled) accent else raised, 18), tap)
+            clickable(shape(if (filled) accent else tint, 18), tap)
         }, params(top = 14))
     }
 
@@ -401,12 +409,12 @@ class SettingsScreen(
         if (checked) {
             background = shape(accent, 12)
             setImageResource(R.drawable.ic_tick)
-            setColorFilter(backgroundColor)
+            setColorFilter(onAccent)
             pad(3, 3)
-        } else background = shape(0, 12, 0xFF777685.toInt())
+        } else background = shape(0, 12, host.getColor(R.color.outline))
     }
     private fun View.clickable(fill: Drawable? = null, action: () -> Unit) {
-        background = RippleDrawable(ColorStateList.valueOf(0x26ffffff), fill, if (fill == null) shape(primary) else null)
+        background = RippleDrawable(feedback, fill, if (fill == null) shape(primary) else null)
         isFocusable = true
         setOnClickListener { if (!locked) action() }
     }

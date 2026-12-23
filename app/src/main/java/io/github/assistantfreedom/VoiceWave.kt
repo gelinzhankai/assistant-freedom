@@ -21,7 +21,8 @@ class VoiceWave(context: Context) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
         paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f,
-            intArrayOf(0x00141630, 0x887E86FF.toInt(), 0xEAC7AEFF.toInt(), 0x668593FA),
+            intArrayOf(context.getColor(R.color.wave_start), context.getColor(R.color.wave_mid),
+                context.getColor(R.color.wave_peak), context.getColor(R.color.wave_end)),
             floatArrayOf(0f, 0.4f, 0.72f, 1f), Shader.TileMode.CLAMP)
         traces.forEachIndexed { i, path ->
             val phase = i.toDouble() / traces.lastIndex
