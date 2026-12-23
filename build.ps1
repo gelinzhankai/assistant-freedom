@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('all', 'test', 'lint', 'assembleDebug', 'clean')]
+    [ValidateSet('all', 'test', 'lint', 'assembleDebug', 'deviceTests', 'clean')]
     [string]$Task = 'all'
 )
 
@@ -15,11 +15,12 @@ if (-not $env:ANDROID_HOME -and (Test-Path -LiteralPath 'C:\Android\Sdk')) {
     $env:ANDROID_HOME = 'C:\Android\Sdk'
 }
 
-$gradleTasks = switch ($Task) {
+[string[]]$gradleTasks = switch ($Task) {
     'all' { @(':app:testDebugUnitTest', ':app:lintDebug', ':app:assembleDebug') }
     'test' { @(':app:testDebugUnitTest') }
     'lint' { @(':app:lintDebug') }
-    default { @("`:app:$Task") }
+    'deviceTests' { @(':app:assembleDebug', ':app:assembleDebugAndroidTest') }
+    default { @(":app:$Task") }
 }
 
 $workingRoot = $PSScriptRoot
@@ -54,7 +55,8 @@ try {
         $sourceApk = Join-Path $PSScriptRoot 'app\build\outputs\apk\debug\app-debug.apk'
         $distDir = Join-Path $PSScriptRoot 'dist'
         New-Item -ItemType Directory -Path $distDir -Force | Out-Null
-        $targetApk = Join-Path $distDir 'AssistantFreedom-v0.2.3-debug.apk'
+        $version = (Get-Content -Raw (Join-Path $PSScriptRoot 'app\build\outputs\apk\debug\output-metadata.json') | ConvertFrom-Json).elements[0].versionName
+        $targetApk = Join-Path $distDir "AssistantFreedom-v$version-debug.apk"
         Copy-Item -LiteralPath $sourceApk -Destination $targetApk -Force
         Get-FileHash -Algorithm SHA256 -LiteralPath $targetApk |
             Select-Object Algorithm, Hash, Path

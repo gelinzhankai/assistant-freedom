@@ -1,6 +1,6 @@
 pluginManagement {
     repositories {
-        google()
+        google { content { excludeGroupByRegex 'org[.]jetbrains.*' } }
         mavenCentral()
         maven { url 'https://api.xposed.info/' }
         gradlePluginPortal()
@@ -10,7 +10,10 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google { content {
+            excludeGroupByRegex 'org[.]jetbrains.*'
+            excludeGroupByRegex 'dev[.]rikka.*'
+        } }
         mavenCentral()
         maven { url 'https://api.xposed.info/' }
     }

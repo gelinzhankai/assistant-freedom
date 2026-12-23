@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -10,12 +11,14 @@ android {
         applicationId 'io.github.assistantfreedom'
         minSdk 30
         targetSdk 35
-        versionCode 9
-        versionName '0.2.3'
+        versionCode 11
+        versionName '0.4.0'
 
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        testInstrumentationRunner 'io.github.assistantfreedom.DeviceChecks'
     }
 
+    buildFeatures { aidl true }
+    kotlinOptions { jvmTarget = '17' }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -24,6 +27,8 @@ android {
 
 dependencies {
     compileOnly 'de.robv.android.xposed:api:82'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
 
     testImplementation 'junit:junit:4.13.2'
 }
