@@ -344,6 +344,10 @@ class SettingsScreen(
             clipToOutline = true
             setting(R.drawable.ic_tune, "系统助手设置") { host.settings() }
             line()
+            setting(R.drawable.ic_sound, "ChatGPT 应用内设置教程") {
+                GuideActivity.openChatGptGuide(host)
+            }
+            line()
             xiaoAi()
             if (selected != null || mode.enabled) {
                 line()

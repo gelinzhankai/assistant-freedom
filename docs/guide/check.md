@@ -38,6 +38,8 @@
 
 ## 试一次长按
 
+[先在 ChatGPT 应用内试语音](chatgpt.md)
+
 打开 Assistant Freedom，确认「目标助手」为 ChatGPT。若显示「待激活」或待重启提示，先完成对应步骤。
 
 ![确认目标助手](figures/ready.png)

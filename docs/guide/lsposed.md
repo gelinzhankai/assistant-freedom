@@ -2,6 +2,8 @@
 
 适合已经安装并能正常使用 LSPosed 的手机。若没有可用的框架，优先看 ADB 或 Shizuku 教程。请用主用户操作，先安装并登录 ChatGPT，试用应用内语音。
 
+[ChatGPT 应用内设置教程](chatgpt.md)
+
 ## 1　选择 LSPosed
 
 打开 Assistant Freedom，首次进入或点首页右上角模式标识。返回选择页后，点 LSPosed 卡片左侧，再点「启用 LSPosed 模式」或「切换到 LSPosed」。

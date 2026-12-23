@@ -2,6 +2,8 @@
 
 适合想在手机上授权的用户。使用手机主用户安装 Assistant Freedom、ChatGPT 和 Shizuku，先登录 ChatGPT 并试用语音。Shizuku 已显示「正在运行」时直接看第 3 步。
 
+[ChatGPT 应用内设置教程](chatgpt.md)
+
 ## 1　选择 Shizuku
 
 首次进入点下图卡片，或从首页右上角的模式标识进入。看完教程返回，点卡片左侧，再点「继续配置 Shizuku」。

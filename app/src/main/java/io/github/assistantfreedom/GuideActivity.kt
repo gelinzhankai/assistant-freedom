@@ -22,7 +22,14 @@ import kotlin.math.roundToInt
 
 /** Render the repository's small Markdown subset offline, without loading a browser. */
 class GuideActivity : Activity() {
-    companion object { const val MODE = "guide_mode" }
+    companion object {
+        const val MODE = "guide_mode"
+        private const val CHATGPT = "chatgpt.md"
+
+        fun openChatGptGuide(host: Activity) {
+            host.startActivity(Intent(host, GuideActivity::class.java).putExtra(MODE, CHATGPT))
+        }
+    }
 
     private val body by lazy { column() }
     private val link = Regex("""(!?)\[([^]]+)]\(([^)]+)\)""")
@@ -30,8 +37,11 @@ class GuideActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val mode = WorkMode.entries.firstOrNull { it.name == intent.getStringExtra(MODE) }
-            ?: return finish()
+        val page = intent.getStringExtra(MODE)
+        val mode = WorkMode.entries.firstOrNull { it.name == page }
+        if (mode == null && page != CHATGPT) return finish()
+        val title = if (mode == null) "ChatGPT 应用内设置" else "${mode.title} 激活教程"
+        val back = if (mode == null) "返回上一页" else "返回工作模式"
         val root = column().apply {
             setBackgroundColor(getColor(R.color.page))
             setOnApplyWindowInsetsListener { _, insets ->
@@ -50,18 +60,22 @@ class GuideActivity : Activity() {
             addView(ImageView(this@GuideActivity).apply {
                 setImageResource(R.drawable.ic_back)
                 setColorFilter(getColor(R.color.ink))
-                contentDescription = "返回工作模式"
+                contentDescription = back
                 setPadding(dp(14), dp(14), dp(14), dp(14))
                 setOnClickListener { finish() }
             }, LayoutParams(dp(52), dp(52)))
-            addView(text("${mode.title} 激活教程", 18, true))
+            addView(text(title, 18, true))
         })
         body.setPadding(dp(16), 0, dp(16), dp(24))
         root.addView(scroll, LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
-        appendPage("${mode.name.lowercase()}.md")
-        appendPage("check.md")
-        section.addView(button("返回工作模式") { finish() }, full(16))
+        if (mode == null) {
+            appendPage(CHATGPT)
+        } else {
+            appendPage("${mode.name.lowercase()}.md")
+            appendPage("check.md")
+        }
+        section.addView(button(back) { finish() }, full(16))
     }
 
     private fun appendPage(file: String) {
@@ -90,6 +104,9 @@ class GuideActivity : Activity() {
                     else -> {
                         val (image, label, path) = match.destructured
                         if (image.isNotEmpty()) figure(label, path)
+                        else if (path == CHATGPT) section.addView(button(label) {
+                            openChatGptGuide(this)
+                        }, full(10))
                         else if (path.startsWith("https://")) section.addView(button(label) {
                             launch(Intent(Intent.ACTION_VIEW, Uri.parse(path)))
                         }, full(10))
@@ -108,6 +125,11 @@ class GuideActivity : Activity() {
             setImageBitmap(bitmap)
         }, full(12))
         when (path) {
+            "figures/gpt-menu.png" -> section.addView(button("打开 ChatGPT") {
+                val app = packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
+                if (app != null) launch(app)
+                else Toast.makeText(this, "请先安装 ChatGPT", Toast.LENGTH_LONG).show()
+            }, full(10))
             "figures/usb.png", "figures/wifi.png" -> section.addView(button("打开开发者选项") {
                 launch(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
             }, full(10))
