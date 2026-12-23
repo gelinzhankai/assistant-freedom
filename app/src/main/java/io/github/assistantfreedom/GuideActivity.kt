@@ -18,6 +18,8 @@ import android.widget.LinearLayout.LayoutParams
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import kotlin.math.roundToInt
 
 /** Render the repository's small Markdown subset offline, without loading a browser. */
@@ -32,6 +34,8 @@ class GuideActivity : Activity() {
     }
 
     private val body by lazy { column() }
+    private val decoder = Executors.newSingleThreadExecutor()
+    private val figures = mutableListOf<GuideFigure>()
     private val link = Regex("""(!?)\[([^]]+)]\(([^)]+)\)""")
     private lateinit var section: LinearLayout
 
@@ -76,6 +80,54 @@ class GuideActivity : Activity() {
             appendPage("check.md")
         }
         section.addView(button(back) { finish() }, full(16))
+        scroll.setOnScrollChangeListener { _, _, _, _, _ -> updateFigures(scroll) }
+        body.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateFigures(scroll) }
+    }
+
+    override fun onDestroy() {
+        decoder.shutdownNow()
+        super.onDestroy()
+    }
+
+    // Keep the current screen and one screen on either side decoded.
+    private fun updateFigures(scroll: ScrollView) {
+        if (decoder.isShutdown || scroll.height == 0) return
+        val start = scroll.scrollY - scroll.height
+        val end = scroll.scrollY + 2 * scroll.height
+        for (image in figures) {
+            val top = (image.parent as LinearLayout).top + image.top
+            image.loadIfNeeded(top < end && top + image.height > start)
+        }
+    }
+
+    private inner class GuideFigure(val path: String) : ImageView(this@GuideActivity) {
+        private val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        private var request: Future<*>? = null
+
+        init {
+            assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
+        }
+
+        // Reserve the full screenshot height so loading never shifts the text.
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val width = MeasureSpec.getSize(widthMeasureSpec)
+            setMeasuredDimension(width, (width * bounds.outHeight.toFloat() / bounds.outWidth).roundToInt())
+        }
+
+        fun loadIfNeeded(nearby: Boolean) {
+            if (!nearby) {
+                request?.cancel(false)
+                request = null
+                if (drawable != null) setImageDrawable(null)
+            } else if (request == null) {
+                request = decoder.submit {
+                    val bitmap = assets.open(path).use { BitmapFactory.decodeStream(it) }
+                    runOnUiThread {
+                        if (!isDestroyed && request != null) setImageBitmap(bitmap)
+                    }
+                }
+            }
+        }
     }
 
     private fun appendPage(file: String) {
@@ -118,11 +170,9 @@ class GuideActivity : Activity() {
     }
 
     private fun figure(label: String, path: String) {
-        val bitmap = assets.open(path).use { BitmapFactory.decodeStream(it) }
-        section.addView(ImageView(this).apply {
+        section.addView(GuideFigure(path).apply {
             contentDescription = label
-            adjustViewBounds = true
-            setImageBitmap(bitmap)
+            figures.add(this)
         }, full(12))
         when (path) {
             "figures/gpt-menu.png" -> section.addView(button("打开 ChatGPT") {

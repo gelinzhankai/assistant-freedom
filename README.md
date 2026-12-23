@@ -6,7 +6,9 @@
 
 **[ChatGPT 应用内设置](docs/guide/chatgpt.md)**　查看语音入口、语言、后台对话和默认助手的区别。
 
-## v0.4.3 激活教程
+## v0.4.4 激活教程
+
+三种模式均提供整屏截图。查看 [LSPosed 教程](docs/guide/lsposed.md)，按图从 KernelSU 打开管理器，启用模块并勾选「系统框架」和「超级小爱」。
 
 首次打开或点首页右上角的模式标识后，每种模式右侧都有独立的「教程」。三份教程开头和首页「更多设置」里都能打开「ChatGPT 应用内设置教程」。查看教程不会切换模式。图文随安装包提供，可离线查看。
 
@@ -159,7 +161,7 @@ adb shell su -c "pm enable --user 0 com.miui.voiceassistoverlay"
 构建脚本只在当前进程内使用 `PATH` 中的 Java，不修改系统级 `JAVA_HOME`；这台开发机的全局 `JAVA_HOME` 仍指向 Java 11，因此该局部选择是必要的。
 项目路径含中文时，脚本会在构建期间临时映射一个空闲盘符，以绕过 AGP 在 Windows 测试 classpath 上的非 ASCII 路径问题，并在结束后自动解除映射。
 
-该命令依次运行单元测试、Lint 和 Debug APK 构建，产物复制到 `dist/AssistantFreedom-v0.4.3-debug.apk`。也可单独运行：
+该命令依次运行单元测试、Lint 和 Debug APK 构建，产物复制到 `dist/AssistantFreedom-v0.4.4-debug.apk`。也可单独运行：
 
 ```powershell
 .\build.ps1 test
