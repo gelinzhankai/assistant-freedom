@@ -1,0 +1,27 @@
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+dist/
+
+# Local device captures, UI dumps and QA notes with workstation paths
+/*.xml
+/*.png
+/design-qa.md
+*.log
+
+# Generated packages and private signing material
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+key.properties
+keystore.properties
+.env
+.env.*
